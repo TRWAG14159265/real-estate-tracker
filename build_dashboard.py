@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-CITY_ORDER = ["台北市", "新北市", "基隆市", "宜蘭縣"]
+CITY_ORDER = ["台北市", "新北市", "基隆市", "宜蘭縣", "桃園市"]
 
 # Approximate centroid coordinates for 北北基宜 districts
 DISTRICT_COORDS: dict[str, tuple[float, float]] = {
@@ -55,6 +55,14 @@ DISTRICT_COORDS: dict[str, tuple[float, float]] = {
     "宜蘭縣|員山鄉": (24.7450, 121.7200), "宜蘭縣|冬山鄉": (24.6360, 121.7920),
     "宜蘭縣|五結鄉": (24.6850, 121.7980), "宜蘭縣|三星鄉": (24.6660, 121.6520),
     "宜蘭縣|大同鄉": (24.6200, 121.5500), "宜蘭縣|南澳鄉": (24.4620, 121.7990),
+    # 桃園市
+    "桃園市|桃園區": (24.9936, 121.3010), "桃園市|中壢區": (24.9537, 121.2250),
+    "桃園市|平鎮區": (24.9457, 121.2183), "桃園市|八德區": (24.9310, 121.2845),
+    "桃園市|楊梅區": (24.9075, 121.1458), "桃園市|蘆竹區": (25.0456, 121.2925),
+    "桃園市|大溪區": (24.8805, 121.2869), "桃園市|龍潭區": (24.8648, 121.2165),
+    "桃園市|龜山區": (24.9924, 121.3375), "桃園市|大園區": (25.0645, 121.1965),
+    "桃園市|觀音區": (25.0358, 121.0825), "桃園市|新屋區": (24.9722, 121.1060),
+    "桃園市|復興區": (24.8195, 121.3515),
 }
 
 
@@ -181,7 +189,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>北北基宜 實價登錄分析儀表板 (2012–2026)</title>
+  <title>北北基宜桃 實價登錄分析儀表板 (2012–2026)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -215,7 +223,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div>
-      <h1>🏠 北北基宜 實價登錄分析儀表板（2012–2026）</h1>
+      <h1>🏠 北北基宜桃 實價登錄分析儀表板（2012–2026）</h1>
       <div class="sub" id="metaSub"></div>
     </div>
     <button id="themeBtn" onclick="toggleTheme()">🌙 深色</button>
@@ -248,7 +256,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <div class="card">
     <div class="card-hd">
-      <h3>🗺️ 北北基宜 行政區租金毛投報率地圖（NLSC）</h3>
+      <h3>🗺️ 北北基宜桃 行政區租金毛投報率地圖（NLSC）</h3>
       <div class="sub">🟢 ≥ 2.5%　🟡 2.0–2.5%　🟠 1.5–2.0%　🔴 &lt; 1.5%（點擊氣泡查看明細）</div>
     </div>
     <div id="map" style="height:460px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;"></div>
@@ -281,7 +289,7 @@ function initUI(){
   document.getElementById('metaSub').textContent =
     `買賣 ${fmt(DATA.totals.sales)} 筆 ｜ 預售 ${fmt(DATA.totals.presale)} 筆 ｜ 租賃 ${fmt(DATA.totals.rental)} 筆（共 ${DATA.district_stats.length} 行政區，已排除親友特殊交易／1樓店面／車位）`;
   const cb = document.getElementById('cityBtns');
-  cb.innerHTML = `<button class="active" data-c="ALL" onclick="setCity('ALL')">全部 (4 縣市比較)</button>` +
+  cb.innerHTML = `<button class="active" data-c="ALL" onclick="setCity('ALL')">全部 (5 縣市比較)</button>` +
     DATA.cities.map(c => `<button data-c="${c}" onclick="setCity('${c}')">${c}</button>`).join('') +
     `<button onclick="clearDistricts()" style="margin-left:6px;">重設區域</button>`;
   renderDistrictPills();
@@ -314,7 +322,7 @@ function renderDistrictPills(){
   const hint = document.getElementById('selHint');
   hint.textContent = selectedKeys.length
     ? `折線圖顯示已勾選 ${selectedKeys.length}/5 區：${selectedKeys.map(k=>k.split('|')[1]).join('、')}`
-    : (curCity==='ALL' ? '未勾選特定區時，折線圖顯示 4 縣市整體中位數' : `請勾選 ${curCity} 行政區（最多 5 區疊圖）`);
+    : (curCity==='ALL' ? '未勾選特定區時，折線圖顯示 5 縣市整體中位數' : `請勾選 ${curCity} 行政區（最多 5 區疊圖）`);
   box.innerHTML = keys.map(k => {
     const [c, d] = k.split('|');
     const sel = selectedKeys.includes(k) ? 'selected' : '';

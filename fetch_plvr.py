@@ -44,6 +44,7 @@ TARGET_CITIES = {
     "f": "新北市",
     "c": "基隆市",
     "g": "宜蘭縣",
+    "h": "桃園市",
 }
 # None = include ALL districts in the city
 TARGET_DISTRICTS: dict[str, set[str] | None] = {
@@ -51,6 +52,7 @@ TARGET_DISTRICTS: dict[str, set[str] | None] = {
     "f": None,
     "c": None,
     "g": None,
+    "h": None,
 }
 EXCLUDE_NOTE_KEYWORDS = ("親友", "員工", "特殊關係", "二親等", "毛胚", "含增建", "未登記", "急買急賣", "共有人")
 RESIDENTIAL_TYPES = {
